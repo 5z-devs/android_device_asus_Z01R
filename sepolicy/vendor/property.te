@@ -3,3 +3,15 @@ vendor_internal_prop(customize_prop)
 vendor_internal_prop(fingerprint_goodix_prop)
 vendor_internal_prop(thermal_prop)
 vendor_internal_prop(vendor_rild_prop)
+
+# ASUS's ALS sensor library (sensors.PS_ALS.sdm845.so) publishes the
+# proximity state with property_set("asus.sensor.proximity_status").  The
+# sensors HAL loads it in-process from /vendor/etc/sensors/hals.conf, so the
+# write happens in the hal_sensors domain.  Give that single property its own
+# type: sensors_prop also covers the persist.hal.* calibration and
+# persist.vendor.sensors.* tuning props, which the sensor stack only reads.
+vendor_internal_prop(asus_sensor_status_prop)
+
+set_prop(hal_sensors, asus_sensor_status_prop)
+# init sets the boot default in init/init.asus.rc.
+set_prop(vendor_init, asus_sensor_status_prop)
