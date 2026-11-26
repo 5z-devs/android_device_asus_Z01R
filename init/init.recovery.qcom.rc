@@ -8,21 +8,24 @@ on init
 # compares that config against sys.usb.state and tears the gadget down when
 # they differ, so a sys.usb.config trigger would race that teardown.
 on boot
+    setprop sys.usb.recovery_adb 1
     start adbd
 
 # adbd sets this once it has written its descriptors to the functionfs
 # control endpoint. Only then can the function be linked into the
-# configuration and the UDC bound.
-on property:sys.usb.ffs.ready=1
+# configuration and the UDC bound. The guard keeps the bind to adbd's own
+# transition: fastbootd signals the same property, and f1 must be free for
+# recovery to link ffs.fastboot when it hands USB to fastbootd.
+on property:sys.usb.ffs.ready=1 && property:sys.usb.recovery_adb=1
     write /config/usb_gadget/g1/idProduct 0x${ro.recovery.usb.adb.pid}
     write /config/usb_gadget/g1/configs/b.1/strings/0x409/configuration "adb"
     symlink /config/usb_gadget/g1/functions/ffs.adb /config/usb_gadget/g1/configs/b.1/f1
     write /config/usb_gadget/g1/UDC ${ro.boot.usbcontroller}
 
-# Leaving sideload or fastboot makes recovery tear the gadget down and stop
-# adbd; restart adbd so functionfs re-arms and the trigger above rebinds.
-on property:sys.usb.state=none
-    start adbd
+# Any sys.usb.config write means recovery is driving USB (adb, sideload,
+# fastboot); stand down and leave the gadget to its handlers.
+on property:sys.usb.config=*
+    setprop sys.usb.recovery_adb 0
 
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
