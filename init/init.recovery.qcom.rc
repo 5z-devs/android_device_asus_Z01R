@@ -30,11 +30,14 @@ on property:sys.usb.config=*
 # recovery_main skips its config=none teardown when sys.usb.state is already
 # none, so adbd still holds ffs.adb when sideload starts. Tear the adb gadget
 # down the way recovery's own none handler would, so minadbd can write its
-# descriptors and bind.
+# descriptors and bind. Clear ffs.ready before stopping adbd: the property
+# only re-triggers recovery's sideload bind on a value change, and minadbd can
+# signal ready only after adbd releases ep0, so clearing it afterwards could
+# land on top of minadbd's 1 and leave the gadget unbound.
 on property:sys.usb.config=sideload
     write /config/usb_gadget/g1/UDC "none"
-    stop adbd
     setprop sys.usb.ffs.ready 0
+    stop adbd
     rm /config/usb_gadget/g1/configs/b.1/f1
 
 on property:ro.boot.usbcontroller=*
