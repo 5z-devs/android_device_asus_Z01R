@@ -27,6 +27,16 @@ on property:sys.usb.ffs.ready=1 && property:sys.usb.recovery_adb=1
 on property:sys.usb.config=*
     setprop sys.usb.recovery_adb 0
 
+# recovery_main skips its config=none teardown when sys.usb.state is already
+# none, so adbd still holds ffs.adb when sideload starts. Tear the adb gadget
+# down the way recovery's own none handler would, so minadbd can write its
+# descriptors and bind.
+on property:sys.usb.config=sideload
+    write /config/usb_gadget/g1/UDC "none"
+    stop adbd
+    setprop sys.usb.ffs.ready 0
+    rm /config/usb_gadget/g1/configs/b.1/f1
+
 on property:ro.boot.usbcontroller=*
     setprop sys.usb.controller ${ro.boot.usbcontroller}
     wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode
