@@ -15,6 +15,16 @@ $(call inherit-product, device/asus/Z01R/device.mk)
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
+# Disable ADB key authentication (ro.adb.secure=0) so adbd accepts hosts without
+# an authorization prompt. common.mk sets ro.adb.secure=1 for userdebug builds,
+# so drop that inherited assignment before appending 0: leaving both in the list
+# emits two assignments into the same build.prop, which post_process_props.py
+# rejects (BUILD_BROKEN_DUP_SYSPROP is not set) and which would otherwise rely on
+# the last one winning at runtime. In recovery adbd also ANDs in
+# ro.adb.secure.recovery, which defaults to true; recovery's "Enable ADB" menu
+# action sets it to 0 at runtime, so no build-time value is needed for it here.
+PRODUCT_SYSTEM_EXT_PROPERTIES := $(filter-out ro.adb.secure=%,$(PRODUCT_SYSTEM_EXT_PROPERTIES)) ro.adb.secure=0
+
 PRODUCT_BRAND := asus
 PRODUCT_DEVICE := Z01R
 PRODUCT_MANUFACTURER := asus
