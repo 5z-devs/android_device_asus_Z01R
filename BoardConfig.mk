@@ -146,6 +146,11 @@ TARGET_USERIMAGES_USE_F2FS := true
 # QCOM
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_FWK_SUPPORTS_FULL_VALUEADDS := true
+# The display stack is kanged from the Fairphone 4 (FP4), so the display HAL
+# modules come from the sm8250 tree, as do the vendor namespace imports in
+# vendor/asus/Z01R/Android.bp. Without this the build falls back to
+# hardware/qcom-caf/sdm845, which does not carry them.
+QCOM_SOONG_NAMESPACE := hardware/qcom-caf/sm8250
 
 # RIL
 ENABLE_VENDOR_RIL_SERVICE := true
