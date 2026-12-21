@@ -4,6 +4,17 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Recovery adbd has no way to show the host-key dialog, so a freshly flashed
+# image comes up unauthorized and nothing can be pulled off the device.  This
+# is the switch LineageOS provides for it: common.mk turns it into
+# ro.adb.secure=0 in PRODUCT_SYSTEM_EXT_PROPERTIES and, because it also skips
+# PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG, leaves gen_build_prop.py emitting
+# ro.debuggable=1.  ro.secure is already 0 for userdebug.  All three land in
+# the ramdisk's prop.default, which is the recovery root here because the
+# device is BOARD_USES_RECOVERY_AS_BOOT, so one build covers boot and recovery
+# and no post-build repack is needed.
+WITH_ADB_INSECURE := true
+
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/asus/Z01R/Z01R-vendor.mk)
 
