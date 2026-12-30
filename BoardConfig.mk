@@ -46,11 +46,17 @@ BOARD_KERNEL_CMDLINE := \
     buildv=WW_100.10.107.123 \
     buildvariant=$(TARGET_BUILD_VARIANT) \
     ehci-hcd.park=3 \
+    hung_task_panic=0 \
+    hung_task_timeout_secs=15 \
+    ignore_loglevel \
     loop.max_part=7 \
     lpm_levels.sleep_disabled=1 \
     msm_rtb.filter=0x237 \
+    panic=5 \
+    printk.always_kmsg_dump=1 \
     printk.devkmsg=on \
     service_locator.enable=1 \
+    softlockup_panic=0 \
     swiotlb=2048 \
     video=vfb:640x400,bpp=32,memsize=3072000
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive

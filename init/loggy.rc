@@ -1,0 +1,46 @@
+# Boot-time logcat capture.
+#
+# /metadata is only 52 MB and also holds aconfig flag storage; an unbounded
+# `logcat -b all` filled it within a minute of boot, which broke aconfig and
+# made the next boot crash-loop system_server (missing RANGING permission).
+# Keep the capture bounded to a few MB with rotation, and stop it at boot.
+
+on post-fs
+    start boot_log
+    start boot_log_crash
+    start boot_log_kernel
+    start boot_log_avc
+
+service boot_log /system/bin/logcat -b all -f /metadata/boot_log_full.txt -r 512 -n 1
+    class main
+    user root
+    group root system
+    disabled
+    oneshot
+
+service boot_log_crash /system/bin/logcat -b crash -f /metadata/boot_log_crash.txt -r 256 -n 1
+    class main
+    user root
+    group root system
+    disabled
+    oneshot
+
+service boot_log_kernel /system/bin/logcat -b kernel -f /metadata/boot_log_kernel.txt -r 512 -n 1
+    class main
+    user root
+    group root system
+    disabled
+    oneshot
+
+service boot_log_avc /system/bin/logcat -b all -e avc -f /metadata/boot_log_avc.txt -r 256 -n 1
+    class main
+    user root
+    group root system
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    stop boot_log
+    stop boot_log_crash
+    stop boot_log_kernel
+    stop boot_log_avc

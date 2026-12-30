@@ -107,6 +107,7 @@ persist.vendor.qcom.bluetooth.enable.splita2dp=true
 persist.vendor.qcom.bluetooth.twsp_state.enabled=false
 ro.vendor.bluetooth.wipower=false
 vendor.qcom.bluetooth.soc=cherokee
+persist.vendor.qcom.bluetooth.soc=cherokee
 
 # Camera
 vendor.camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,org.lineageos.aperture,org.lineageos.aperture.dev
@@ -146,9 +147,10 @@ vendor.display.use_smooth_motion=1
 drm.service.enabled=true
 
 # Encryption
-ro.crypto.dm_default_key.options_format.version=2
-ro.crypto.volume.contents_mode=aes-256-xts
-ro.crypto.volume.filenames_mode=aes-256-cts
+# The 4.9 tree sets none of these and boots with inline crypto engine keys.
+# contents_mode=aes-256-xts and dm_default_key.options_format.version=2 are
+# the software FBE v2 settings, which make vold take the software path and
+# need a keymaster-derived key instead of the ICE key.
 
 # FUSE passthrough
 persist.sys.fuse.passthrough.enable=true

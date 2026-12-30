@@ -31,6 +31,15 @@ prebuilt_etc {
     vendor: true,
 }
 
+// Boot-time logcat capture.  init only auto-parses /vendor/etc/init/ itself,
+// not its subdirectories, so init.qcom.rc imports this one explicitly.
+prebuilt_etc {
+    name: "loggy.rc",
+    src: "loggy.rc",
+    sub_dir: "init/hw",
+    vendor: true,
+}
+
 prebuilt_etc {
     name: "init.recovery.qcom.rc",
     src: "init.recovery.qcom.rc",

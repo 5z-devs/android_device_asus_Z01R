@@ -47,6 +47,10 @@ AB_OTA_POSTINSTALL_CONFIG += \
 PRODUCT_PACKAGES += \
     otapreopt_script
 
+# Boot-time logcat capture (see init/loggy.rc)
+PRODUCT_PACKAGES += \
+    loggy.rc
+
 # Add common definitions for Qualcomm
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
